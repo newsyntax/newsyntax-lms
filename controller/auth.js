@@ -47,8 +47,7 @@ exports.signUp = async (req, res) => {
 
 exports.singIn = async (req, res) => {
   const { identifier, password } = req.body;
-
-  const user = usersModel.findOne({
+  const user = await usersModel.findOne({
     $or: [
       { username: identifier },
       { email: identifier },
@@ -57,7 +56,7 @@ exports.singIn = async (req, res) => {
   });
 
   if (!user) {
-    return res.json({ message: "no such user" });
+    return res.status(401).json({ message: "user not exists" });
   }
 
   const isUserBanned = await banUserModel.findOne({
@@ -69,14 +68,15 @@ exports.singIn = async (req, res) => {
   });
 
   if (isUserBanned) {
-    return res.json({ message: "your not able to signIn, you have banned" });
+    return res.json({ message: "you have banned" });
   }
 
-  const isValidPass = bcrypt.compare(password, user.password);
-  if (!isValidPass) {
-    return res.json({ message: "invalid infos" });
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+  if (!isPasswordValid) {
+    return res.status(422).json({ message: "invalid password" });
   }
 
-  const token = await jwt.sign({ id: user._id }, process.env.JWT_SECRED);
-  res.json({ token: token });
+  const acccessToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+
+  res.status(200).json({ acccessToken });
 };

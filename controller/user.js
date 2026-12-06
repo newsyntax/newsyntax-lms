@@ -70,3 +70,8 @@ exports.UnBanUser = async (req, res) => {
     res.status(500).json({ message: "user is not banned an error eccord" });
   }
 };
+
+exports.getAllUsers = async (req, res) => {
+  const users = await usersModel.find({}).select("-password");
+  res.json(users);
+};
