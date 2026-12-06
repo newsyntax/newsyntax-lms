@@ -75,3 +75,12 @@ exports.getAllUsers = async (req, res) => {
   const users = await usersModel.find({}).select("-password");
   res.json(users);
 };
+
+exports.getAllBannedUsers = async (req, res) => {
+  try {
+    const bannedUsers = await banUserModel.find({});
+    res.json(bannedUsers);
+  } catch (error) {
+    res.json(error);
+  }
+};
