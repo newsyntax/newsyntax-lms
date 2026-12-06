@@ -1,4 +1,5 @@
 const usersModel = require("../model/user");
+const banUserModel = require("../model/ban-user");
 const validator = require("../validator/userValidation");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
@@ -20,13 +21,13 @@ exports.signUp = async (req, res) => {
     return res.json({ message: "user already exists" });
   }
 
-  //   const isUserBanned = await banUserModel.findOne({
-  //     $or: [{ phone }, { email }, { username }],
-  //   });
+  const isUserBanned = await banUserModel.findOne({
+    $or: [{ phone }, { email }, { username }],
+  });
 
-  //   if (isUserBanned) {
-  //     return res.status(422).json({ message: "user have been banned" });
-  //   }
+  if (isUserBanned) {
+    return res.status(422).json({ message: "user have been banned" });
+  }
 
   const hashedPass = await bcrypt.hash(password, 5);
   const user = await usersModel.create({

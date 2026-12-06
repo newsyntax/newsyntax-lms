@@ -25,6 +25,11 @@ const schema = mongoose.Schema(
       type: String,
       required: true,
     },
+    role: {
+      type: String,
+      required: true,
+      default: "USER",
+    },
   },
   { timestamps: true },
 );

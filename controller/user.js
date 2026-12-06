@@ -1,0 +1,72 @@
+const mongoose = require("mongoose");
+const banUserModel = require("../model/ban-user");
+const usersModel = require("../model/user");
+
+exports.banUser = async (req, res) => {
+  const { id } = req.params;
+  const isValidID = mongoose.isValidObjectId(id);
+  if (isValidID !== true) {
+    return res.json({ message: "invalid id" });
+  }
+
+  const user = await usersModel.findOne({ _id: id });
+
+  if (!user) {
+    return res.json({ message: "no such user" });
+  }
+
+  const isUserBannedBefore = await banUserModel.findOne({
+    $or: [
+      { username: user.username },
+      { phone: user.phone },
+      { email: user.email },
+    ],
+  });
+
+  if (isUserBannedBefore) {
+    return res.json({ message: "user banned before" });
+  }
+
+  try {
+    await banUserModel.create({
+      username: user.username,
+      email: user.email,
+      phone: user.phone,
+    });
+    res.json({ message: `${user.firstname} ${user.lastname} banned` });
+  } catch (error) {
+    res.status(500).json({ message: "user is not banned an error eccord" });
+  }
+};
+
+exports.UnBanUser = async (req, res) => {
+  const { id } = req.params;
+  const isValidID = mongoose.isValidObjectId(id);
+  if (isValidID !== true) {
+    return res.json({ message: "invalid id" });
+  }
+
+  const bannedUser = await banUserModel.findOne({ _id: id });
+
+  if (!bannedUser) {
+    return res.status(404).json({ message: "user is not banned" });
+  }
+  const isUserExsits = await usersModel.findOne({
+    $or: [
+      { username: bannedUser.username },
+      { phone: bannedUser.phone },
+      { email: bannedUser.email },
+    ],
+  });
+
+  if (!isUserExsits) {
+    return res.status(402).json({ message: "no such user" });
+  }
+
+  try {
+    await banUserModel.deleteOne({ _id: id });
+    res.json({ message: "user unbanned successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "user is not banned an error eccord" });
+  }
+};
