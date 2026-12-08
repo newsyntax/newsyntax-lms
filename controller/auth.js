@@ -39,7 +39,9 @@ exports.signUp = async (req, res) => {
     password: hashedPass,
   });
 
-  const token = await jwt.sign({ id: user._id }, process.env.JWT_SECRED);
+  const token = await jwt.sign({ id: user._id }, process.env.JWT_SECRED, {
+    expiresIn: "30day",
+  });
   res.json({ token: token });
 
   res.end();
@@ -76,7 +78,9 @@ exports.singIn = async (req, res) => {
     return res.status(422).json({ message: "invalid password" });
   }
 
-  const acccessToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+  const acccessToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+    expiresIn: "30day",
+  });
 
   res.status(200).json({ acccessToken });
 };
