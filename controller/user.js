@@ -84,3 +84,7 @@ exports.getAllBannedUsers = async (req, res) => {
     res.json(error);
   }
 };
+
+exports.removeUser = async (req, res) => {};
+
+exports.updateUser = async (req, res) => {};
