@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 const banUserModel = require("../model/ban-user");
 const usersModel = require("../model/user");
-const isValidID = require("../utils/isValidID");
 const validator = require("../validator/userValidation");
 const bcrypt = require("bcrypt");
 exports.banUser = async (req, res) => {
