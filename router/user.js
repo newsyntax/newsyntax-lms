@@ -21,5 +21,6 @@ router
   .route("/:id")
   .delete(authMiddleware, isAdminMiddlware, controller.removeUserByAdmin)
   .put(authMiddleware, isAdminMiddlware, controller.updateUserByAdmin)
+  .put(authMiddleware, isAdminMiddlware, controller.upgradeToAdmin)
   .put(authMiddleware, controller.updateUser);
 module.exports = router;
