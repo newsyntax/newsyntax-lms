@@ -42,7 +42,7 @@ exports.signUp = async (req, res) => {
   const token = await jwt.sign({ id: user._id }, process.env.JWT_SECRED, {
     expiresIn: "30day",
   });
-  res.json({ token: token });
+  res.json(token);
 
   res.end();
 };
@@ -82,5 +82,5 @@ exports.singIn = async (req, res) => {
     expiresIn: "30day",
   });
 
-  res.status(200).json({ acccessToken });
+  res.status(200).json(acccessToken);
 };

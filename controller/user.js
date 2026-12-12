@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const banUserModel = require("../model/ban-user");
 const usersModel = require("../model/user");
-
+const isValidID = require("../utils/isValidID");
 exports.banUser = async (req, res) => {
   const { id } = req.params;
   const isValidID = mongoose.isValidObjectId(id);
@@ -85,6 +85,37 @@ exports.getAllBannedUsers = async (req, res) => {
   }
 };
 
-exports.removeUser = async (req, res) => {};
+exports.removeUserByAdmin = async (req, res) => {
+  const { id } = req.params;
+  isValidID(id);
+  if (isValidID) {
+    try {
+      const user = await usersModel.findOne({ _id: id });
+      if (!user) {
+        return res.json({ message: "no such user" });
+      }
+      const isUserBanned = await banUserModel.findOne({
+        $or: [
+          { username: user.username },
+          { email: user.email },
+          { phone: user.phone },
+        ],
+      });
+
+      if (!isUserBanned) {
+        return;
+      }
+      await banUserModel.deleteOne({ username: user.username });
+      await usersModel.deleteOne({ _id: id });
+      res.json({ message: "user deleted successsfully" });
+    } catch (error) {
+      return res.json(error);
+    }
+  }
+};
+
+exports.updateUserByAdmin = async (req, res) => {};
 
 exports.updateUser = async (req, res) => {};
+exports.createUserByAdmin = async (req, res) => {};
+exports.upgradeToAdmin = async (req, res) => {};

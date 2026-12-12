@@ -11,6 +11,15 @@ router
 router
   .route("/ban")
   .get(authMiddleware, isAdminMiddlware, controller.getAllBannedUsers);
-router.route("/").get(authMiddleware, isAdminMiddlware, controller.getAllUsers);
 
+router
+  .route("/")
+  .get(authMiddleware, isAdminMiddlware, controller.getAllUsers)
+  .post(authMiddleware, isAdminMiddlware, controller.createUserByAdmin);
+
+router
+  .route("/:id")
+  .delete(authMiddleware, isAdminMiddlware, controller.removeUserByAdmin)
+  .put(authMiddleware, isAdminMiddlware, controller.updateUserByAdmin)
+  .put(authMiddleware, controller.updateUser);
 module.exports = router;
