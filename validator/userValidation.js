@@ -17,6 +17,10 @@ const schema = {
   email: {
     type: "string",
   },
+  role: {
+    type: "string",
+    default: "USER",
+  },
   password: {
     type: "string",
     min: 8,

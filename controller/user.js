@@ -153,6 +153,7 @@ exports.createUserByAdmin = async (req, res) => {
       username,
       email,
       phone,
+      role,
       password: hashedPass,
     });
     return res.json({ message: `${user.firstname} create successfully` });
