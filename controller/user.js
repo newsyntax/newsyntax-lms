@@ -120,7 +120,8 @@ exports.updateUserByAdmin = async (req, res) => {};
 
 exports.updateUser = async (req, res) => {};
 exports.createUserByAdmin = async (req, res) => {
-  const { firstname, lastname, username, email, phone, password } = req.body;
+  const { firstname, lastname, username, email, phone, password, role } =
+    req.body;
 
   const isValid = validator(req.body);
 
