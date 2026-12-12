@@ -89,7 +89,11 @@ exports.getAllBannedUsers = async (req, res) => {
 
 exports.removeUserByAdmin = async (req, res) => {
   const { id } = req.params;
-  isValidID(id);
+  const isValidID = mongoose.isValidObjectId(id);
+  if (isValidID !== true) {
+    return res.json({ message: "invalid id" });
+  }
+
   if (isValidID) {
     try {
       const user = await usersModel.findOne({ _id: id });
@@ -113,6 +117,8 @@ exports.removeUserByAdmin = async (req, res) => {
     } catch (error) {
       return res.json(error);
     }
+  } else {
+    return res.json({ message: "invalid id" });
   }
 };
 
