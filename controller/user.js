@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 const banUserModel = require("../model/ban-user");
 const usersModel = require("../model/user");
 const isValidID = require("../utils/isValidID");
+const validator = require("../validator/userValidation");
+const bcrypt = require("bcrypt");
 exports.banUser = async (req, res) => {
   const { id } = req.params;
   const isValidID = mongoose.isValidObjectId(id);
@@ -117,5 +119,44 @@ exports.removeUserByAdmin = async (req, res) => {
 exports.updateUserByAdmin = async (req, res) => {};
 
 exports.updateUser = async (req, res) => {};
-exports.createUserByAdmin = async (req, res) => {};
+exports.createUserByAdmin = async (req, res) => {
+  const { firstname, lastname, username, email, phone, password } = req.body;
+
+  const isValid = validator(req.body);
+
+  if (isValid !== true) {
+    return res.send(isValid);
+  }
+
+  const isUserExists = await usersModel.findOne({
+    $or: [{ username: username }, { phone: phone }, { email: email }],
+  });
+
+  if (isUserExists) {
+    return res.json({ message: "user already exists" });
+  }
+
+  const isUserBanned = await banUserModel.findOne({
+    $or: [{ phone }, { email }, { username }],
+  });
+
+  if (isUserBanned) {
+    return res.status(422).json({ message: "user have been banned" });
+  }
+
+  const hashedPass = await bcrypt.hash(password, 5);
+  try {
+    const user = await usersModel.create({
+      firstname,
+      lastname,
+      username,
+      email,
+      phone,
+      password: hashedPass,
+    });
+    return res.json({ message: `${user.firstname} create successfully` });
+  } catch (error) {
+    return res.json(error);
+  }
+};
 exports.upgradeToAdmin = async (req, res) => {};
