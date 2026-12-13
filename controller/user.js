@@ -141,6 +141,7 @@ exports.updateUserByAdmin = async (req, res) => {
       { _id: id },
       { firstname, lastname, username, phone, password: hashedPass, email },
     );
+    return res.json({ message: "user update successfully" });
   } catch (error) {
     return res.json(error);
   }
