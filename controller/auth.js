@@ -39,7 +39,7 @@ exports.signUp = async (req, res) => {
     password: hashedPass,
   });
 
-  const token = await jwt.sign({ id: user._id }, process.env.JWT_SECRED, {
+  const token = await jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
     expiresIn: "30day",
   });
   res.json(token);
