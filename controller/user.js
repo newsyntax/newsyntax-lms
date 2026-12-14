@@ -147,7 +147,30 @@ exports.updateUserByAdmin = async (req, res) => {
   }
 };
 
-exports.updateUser = async (req, res) => {};
+exports.updateUser = async (req, res) => {
+  const { id } = req.params;
+  const isValidID = mongoose.isValidObjectId(id);
+  if (!isValidID) {
+    return res.json({ message: "invalid id" });
+  }
+
+  try {
+    const isUserExists = await usersModel.findOne({ _id: id });
+    if (!isUserExists) {
+      return res.json({ message: "no such user" });
+    }
+
+    const { firstname, lastname, username, phone, password, email } = req.body;
+    const hashedPass = await bcrypt.hash(password, 5);
+    await usersModel.updateOne(
+      { _id: id },
+      { firstname, lastname, username, phone, password: hashedPass, email },
+    );
+    return res.json({ message: "user update successfully" });
+  } catch (error) {
+    return res.json(error);
+  }
+};
 exports.createUserByAdmin = async (req, res) => {
   const { firstname, lastname, username, email, phone, password, role } =
     req.body;
