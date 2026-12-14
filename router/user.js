@@ -17,10 +17,17 @@ router
   .get(authMiddleware, isAdminMiddlware, controller.getAllUsers)
   .post(authMiddleware, isAdminMiddlware, controller.createUserByAdmin);
 
+router.route("/:id").put(authMiddleware, controller.updateUser);
+
 router
-  .route("/:id")
-  .delete(authMiddleware, isAdminMiddlware, controller.removeUserByAdmin)
-  .put(authMiddleware, isAdminMiddlware, controller.updateUserByAdmin)
-  .put(authMiddleware, isAdminMiddlware, controller.upgradeToAdmin)
-  .put(authMiddleware, controller.updateUser);
+  .route("/role/:id")
+  .put(authMiddleware, isAdminMiddlware, controller.editUserRole);
+
+router
+  .route("/update/:id")
+  .put(authMiddleware, isAdminMiddlware, controller.updateUserByAdmin);
+
+router
+  .route("/delete/:id")
+  .delete(authMiddleware, isAdminMiddlware, controller.removeUserByAdmin);
 module.exports = router;
